@@ -2,6 +2,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -33,22 +34,73 @@ public class HashTableTest
         Assert.assertTrue("table doesn't contain added item", hashTable.containsAll(Set.of("Frank", "Greg")));
 
         Set set = createSet("Alfie", "Bob", "Carla", "David", "Ester", "Frank", "Greg");
-        Assert.assertTrue("expected set contains all of hashTable items", set.containsAll(hashTable));
-        Assert.assertTrue("expected hashTable contains all of set items", hashTable.containsAll(set));
-        Assert.assertTrue("expected set and hashtable contain different number of items", hashTable.size() == set.size());
+        Assert.assertTrue("set doesn't contain all of hashTable items", set.containsAll(hashTable));
+        Assert.assertTrue("hashTable doesn't contain all of set items", hashTable.containsAll(set));
+        Assert.assertTrue("set and hashtable contain different number of items", hashTable.size() == set.size());
     }
 
     @org.junit.Test
-    public void iterator() {
+    public void iteratorReturnsIterator()
+    {
+        assertExceptionIsNotThrown(() -> {
+            Iterator iterator = hashTable.iterator();
+        });
+    }
+
+    private interface Executable
+    {
+        void execute();
+    }
+
+    private static void assertExceptionIsNotThrown(Executable executable)
+    {
+        try {
+            executable.execute();
+        } catch (Exception e)
+        {
+            fail(e.getClass().getName() + " was thrown");
+        }
     }
 
     @org.junit.Test
-    public void size() {
+    public void sizeWhenEmpty() {
+        final int EXPECTED_EMPTY_SIZE = 0;
+        Assert.assertEquals("expected zero", EXPECTED_EMPTY_SIZE, hashTable.size());
+    }
+
+    @Test
+    public void sizeWhenNotEmpty() {
+        addMany(hashTable, "one", "two", "three");
+        Assert.assertEquals("expected size differs from actual", 3, hashTable.size());
+    }
+
+    @Test
+    public void sizeAfterReachingInitialCapacity() {
+        addMany(hashTable, "one", "two", "three", "four", "five");
+        Assert.assertEquals("expected size differs from actual", 5, hashTable.size());
+    }
+
+    @Test
+    public void sizeAfterSurpassingInitialCapacity() {
+        addMany(hashTable, "one", "two", "three", "four", "five", "six", "seven");
+        Assert.assertEquals("expected size differs from actual", 7, hashTable.size());
+    }
+
+    @Test
+    public void sizeAfterAddingAndRemovingAllButOneItemPastInitialCapacity() {
+        addMany(hashTable, "one", "two", "three", "four", "five", "six", "seven");
+        removeMany(hashTable, "seven", "one", "two", "three", "four", "five");
+        Assert.assertEquals("expected size differs from actual", 1, hashTable.size());
     }
 
     private void addMany(HashTable hashTable, Object... objects)
     {
         hashTable.addAll(Arrays.asList(objects));
+    }
+
+    private void removeMany(HashTable hashTable, Object... objects)
+    {
+        hashTable.removeAll(Arrays.asList(objects));
     }
 
     private static Set createSet(Object... objects)
