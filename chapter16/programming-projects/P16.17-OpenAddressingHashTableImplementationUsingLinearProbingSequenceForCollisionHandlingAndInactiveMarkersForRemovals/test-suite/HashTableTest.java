@@ -13,7 +13,7 @@ public class HashTableTest
     private HashTable hashTable;
 
     @org.junit.Before
-    public void setUp() throws Exception
+    public void setUp()
     {
         hashTable = new HashTable(5);
     }
@@ -45,6 +45,7 @@ public class HashTableTest
         assertExceptionIsNotThrown(() -> {
             Iterator iterator = hashTable.iterator();
         });
+        Assert.assertNotNull("iterator is null", hashTable.iterator());
     }
 
     private interface Executable

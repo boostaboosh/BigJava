@@ -41,13 +41,37 @@ public class HashTable extends AbstractSet
     }
     @Override
     public Iterator iterator() {
-        // todo
-        return null;
+        return new HashTableIterator();
+    }
+
+    private class HashTableIterator implements Iterator
+    {
+        private Object previous;
+        private boolean isAfterNext;
+
+        public HashTableIterator()
+        {
+            previous = null;
+        }
+
+        public boolean hasNext()
+        {
+            // todo
+        }
+
+        public Object next()
+        {
+            // todo
+        }
+
+        public void remove()
+        {
+            // todo
+        }
     }
 
     @Override
     public int size() {
-        // todo
-        return 0;
+        return size;
     }
 }
