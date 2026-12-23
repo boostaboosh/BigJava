@@ -39,6 +39,7 @@ public class HashTable extends AbstractSet
         // todo
         return false;
     }
+
     @Override
     public Iterator iterator() {
         return new HashTableIterator();
@@ -57,16 +58,19 @@ public class HashTable extends AbstractSet
         public boolean hasNext()
         {
             // todo
+            return false;
         }
 
         public Object next()
         {
             // todo
+            return null;
         }
 
         public void remove()
         {
             // todo
+            return;
         }
     }
 
