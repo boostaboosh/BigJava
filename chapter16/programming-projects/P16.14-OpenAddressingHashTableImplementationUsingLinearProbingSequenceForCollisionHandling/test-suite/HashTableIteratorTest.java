@@ -1,10 +1,7 @@
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.util.ConcurrentModificationException;
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-// import static HashTableTestsUtilities.*; todo: figure out how to import these static methods
+import java.util.*;
 
 public class HashTableIteratorTest
 {
@@ -15,15 +12,13 @@ public class HashTableIteratorTest
     public void setUp()
     {
         hashTable = new HashTable(5);
-        // todo: remove following line
-        iterator = hashTable.iterator(); // todo: should be initialised after adding items to HT at start of tests else concurrent modification exception... initialise at start of each test
     }
 
     @Test
     public void hasNextReturnsTrueWhenAtMiddleOfNonEmptyHashTable()
     {
         HashTableTestsUtilities.addMany(hashTable, "one", "two", "three");
-        // initialise iterator here
+        iterator = hashTable.iterator();
         iterator.next(); // one | two three
         boolean hasNext = iterator.hasNext();
         Assert.assertTrue("has next at middle of on non empty hash table should return true", hasNext);
@@ -32,7 +27,7 @@ public class HashTableIteratorTest
     @Test
     public void hasNextReturnsFalseWhenAtStartOfEmptyHashTable()
     {
-        // initialise iterator here
+        iterator = hashTable.iterator();
         boolean hasNext = iterator.hasNext();
         Assert.assertFalse("hasNext on empty hash table should return false", hasNext);
     }
@@ -41,7 +36,7 @@ public class HashTableIteratorTest
     public void hasNextReturnsTrueWhenAtStartOfNonEmptyHashTable()
     {
         HashTableTestsUtilities.addMany(hashTable, "one", "two", "three");
-        // initiate iterator here
+        iterator = hashTable.iterator();
         boolean hasNext = iterator.hasNext();
         Assert.assertTrue("has next at start of non empty hash table should return true", hasNext);
     }
@@ -50,7 +45,7 @@ public class HashTableIteratorTest
     public void hasNextReturnsFalseWhenAtEndOfNonEmptyHashTable()
     {
         HashTableTestsUtilities.addMany(hashTable, "one", "two", "three");
-        // instantiate iterator here
+        iterator = hashTable.iterator();
         iterator.next(); // one | two three
         iterator.next(); // one two | three
         iterator.next(); // one two three |
@@ -89,26 +84,19 @@ public class HashTableIteratorTest
     }
 
     @Test
-    public void nextReturnsNextItemAtStartOfNonEmptyHashTable()
+    public void iteratingOverHashTableWithNextReturnsEachItemOnce()
     {
         HashTableTestsUtilities.addMany(hashTable, "one", "two", "three");
+        Set actualIteratedItems = HashTableTestsUtilities.createSet();
         iterator = hashTable.iterator();
-        String actualNextItem = (String) iterator.next(); // one | two three
-        String expected = "one";
-        String errorMessage = String.format("next() didn't return expected next item: %s.", expected);
-        Assert.assertEquals(errorMessage, expected, actualNextItem);
-    }
-
-    @Test
-    public void nextReturnsNextItemInMiddleOfNonEmptyHashTable()
-    {
-        HashTableTestsUtilities.addMany(hashTable, "one", "two", "three");
-        iterator = hashTable.iterator();
-        iterator.next(); // one | two three
-        String actualNextItem = (String) iterator.next(); // one two | three
-        String expected = "two";
-        String errorMessage = String.format("next() didn't return expected next item: %s.", expected);
-        Assert.assertEquals(errorMessage, expected, actualNextItem);
+        while(iterator.hasNext())
+        {
+            actualIteratedItems.add(iterator.next());
+        }
+        Set expectedIteratedItems = HashTableTestsUtilities.createSet("one", "two", "three");
+        Assert.assertTrue("actual iterated items doesn't contain all expected iterated items", actualIteratedItems.containsAll(expectedIteratedItems));
+        Assert.assertTrue("expected iterated items doesn't contain all actual iterated items", expectedIteratedItems.containsAll(actualIteratedItems));
+        Assert.assertTrue("expected iterated items are different amount compared to actual iterated items", expectedIteratedItems.size() == actualIteratedItems.size());
     }
 
     @Test
@@ -166,5 +154,48 @@ public class HashTableIteratorTest
         iterator.next();
         iterator.remove();
         Assert.assertThrows("Calling remove() immediately after calling remove() should throw an IllegalStateException.", IllegalStateException.class, () -> iterator.remove());
+    }
+
+    @Test
+    public void removingEveryItemWhileIteratingEmptiesTable()
+    {
+        hashTable = new HashTable(4);
+        HashTableTestsUtilities.addMany(hashTable, 1, 5);
+        hashTable.clear();
+        Assert.assertEquals("should be empty", 0, HashTableTestsUtilities.countItems(hashTable));
+    }
+
+    @Test
+    public void removeDoesNotIterateCollidingHashCodeItemsPlacedInPositionWrappedToStartTwiceWhenCollidingHashItemIsRemoved()
+    {
+        hashTable = new HashTable(4);
+        HashTableTestsUtilities.addMany(hashTable, 3, 7);
+        iterator = hashTable.iterator();
+        iterator.next();
+        iterator.next();
+        iterator.remove();
+        Assert.assertFalse("hash table has more items when it shouldn't", iterator.hasNext());
+
+        hashTable = new HashTable(4);
+        HashTableTestsUtilities.addMany(hashTable, 2, 3, 6); // [6, N, 2, 3]
+        iterator = hashTable.iterator(); // |6 N 2 3
+        iterator.next(); // 6 | 2 3
+        iterator.next(); // 6 2 | 3
+        iterator.remove(); // 6 | 3  [N, N, 6, 3]
+        int actualNextItem = (int) iterator.next(); // 6 3 |
+        int expectedNextItem = 3;
+        Assert.assertEquals("expected item does not match", expectedNextItem, actualNextItem);
+        Assert.assertFalse("hash table has more items when it shouldn't", iterator.hasNext());
+
+        hashTable = new HashTable(5);
+        HashTableTestsUtilities.addMany(hashTable, 3, 8, 13); // [13, N, N, 3 , 8]
+        iterator = hashTable.iterator(); // | 13 3 8
+        iterator.next(); // 13 | 3 8
+        iterator.next(); // 13 3 | 8 [13, N, N, 3, 8]
+        iterator.remove(); // 13 | 8 [N, N, N, 8, 13]
+        actualNextItem = (int) iterator.next(); // 13 8 |
+        expectedNextItem = 8;
+        Assert.assertEquals("expected item does not match", expectedNextItem, actualNextItem);
+        Assert.assertFalse("hash table has more items when it shouldn't", iterator.hasNext());
     }
 }

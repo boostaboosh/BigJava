@@ -14,9 +14,12 @@ public class MethodDemonstration
     */
    public static void main(String[] args)
    {
-      int result = 1783297458 % 4;
-      System.out.println(result);
-      Set<String> set = new HashSet<>();
+      ArrayList al = new ArrayList();
+      System.out.println("textbook".hashCode());
+      int floordiv = Math.floorDiv(-10, 3);
+      int neg = -10 % 3;
+      int pos = Math.floorMod(-10, 3);
+      System.out.println("neg" + neg + ", pos: " + pos + " floordiv: " + floordiv);
    }
 
    private static boolean test(Object one, Object two)

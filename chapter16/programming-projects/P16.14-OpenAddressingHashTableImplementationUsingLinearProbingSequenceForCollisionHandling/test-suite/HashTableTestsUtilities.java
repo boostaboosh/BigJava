@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -39,5 +40,15 @@ public class HashTableTestsUtilities
         {
             fail(e.getClass().getName() + " was thrown");
         }
+    }
+
+    public static int countItems(Collection c)
+    {
+        int count = 0;
+        for (Object item : c)
+        {
+            count++;
+        }
+        return count;
     }
 }
